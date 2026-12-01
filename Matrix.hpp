@@ -4,43 +4,9 @@
 #include <stdexcept>
 #include <iostream>
 #include <cstdint>
-#include <chrono>
+#include "randomgen.hpp"
 
 
-class RandomGen{
-    private:
-        uint32_t state;
-    public:
-        RandomGen(uint32_t seed){
-            if(seed == 0){
-                seed  = 1;
-            }
-            state = seed;
-        }
-       RandomGen() : RandomGen(static_cast<uint32_t>(std::chrono::high_resolution_clock::now().time_since_epoch().count())) {}
-        uint32_t gen(){
-            state ^= state << 13;
-            state ^= state >> 17;
-            state ^= state << 5;
-
-            return state;
-        }
-
-
-        template <typename T>
-        T uniform(T low,T high){
-            T r = gen()/ 4294967296.0;
-            T range = high - low;
-
-            return low + range*r;
-        }
-
-        int uniformi(int low ,int high){
-            uint32_t count = high-low+1;
-            return low + gen() % count;
-        }
-      
-};
 
 template <typename T>
 class Matrix{
@@ -125,7 +91,7 @@ class Matrix{
             return get(row,column);
         }
         
-        void delm(int row,int column){
+        void dispelm(int row,int column){
             if(column >= columns_ || row >= rows_|| row < 0 || column < 0){
                 throw std::out_of_range("Matrix index out of range");
             }
@@ -134,15 +100,32 @@ class Matrix{
         }
         
         Matrix operator+(const Matrix& other) const{
+            int row = (*this).rows();
+            int column = (*this).columns();
+            Matrix m((*this).rows(),(*this).columns());
             if (this->size() != other.size()){
-                throw std::invalid_argument("Both Matricies Must Be Of The Same Size!!!");
+                if((this->rows() == other.rows())&&(other.columns() == 1)){
+                    for(int i = 0;i < (*this).rows();i++){
+                        for(int j = 0;j < (*this).columns();j++){
+                            m(i,j) = (*this)(i,j) + other(i,0);
+                        }
+                    }
+
+                    return m;
+                }else if((this-> columns() == other.columns())&&(other.rows() == 1)){
+                    for(int i = 0;i < (*this).rows();i++){
+                        for(int j = 0;j < (*this).columns();j++){
+                            m(i,j) = (*this)(i,j) + other(0,j);
+                        }
+                    }
+
+                    return m;
+                }else{
+                    throw std::invalid_argument("Both Matricies Must Be Of The Same Size!!!");
+                }
             }
 
-            Size sizes = other.size();
-
-            int row = sizes.rows;
-            int column = sizes.columns;
-            Matrix m(row,column);
+          
             for(int i = 0 ; i  < row;i ++){
                 for (int j = 0; j < column;j++){
                     m(i,j) = (*this)(i,j) + other(i,j);
@@ -153,15 +136,34 @@ class Matrix{
         }
 
          Matrix operator-(const Matrix& other) const{
+            
+
+            int row = (*this).rows();
+            int column = (*this).columns();
+            Matrix m((*this).rows(),(*this).columns());
             if (this->size() != other.size()){
-                throw std::invalid_argument("Both Matricies Must Be Of The Same Size!!!");
+                if((this->rows() == other.rows())&&(other.columns() == 1)){
+                    for(int i = 0;i < (*this).rows();i++){
+                        for(int j = 0;j < (*this).columns();j++){
+                            m(i,j) = (*this)(i,j) - other(i,0);
+                        }
+                    }
+
+                    return m;
+                }else if((this-> columns() == other.columns())&&(other.rows() == 1)){
+                    for(int i = 0;i < (*this).rows();i++){
+                        for(int j = 0;j < (*this).columns();j++){
+                            m(i,j) = (*this)(i,j) - other(0,j);
+                        }
+                    }
+
+                    return m;
+                }else{
+                    throw std::invalid_argument("Both Matricies Must Be Of The Same Size!!!");
+                }
             }
 
-            Size sizes = other.size();
-
-            int row = sizes.rows;
-            int column = sizes.columns;
-            Matrix m(row,column);
+          
             for(int i = 0 ; i  < row;i ++){
                 for (int j = 0; j < column;j++){
                     m(i,j) = (*this)(i,j) - other(i,j);
@@ -171,7 +173,20 @@ class Matrix{
             return m;
         }
 
+        Matrix operator+(const T bias) const{
+            int row = (*this).rows();
+            int columns = (*this).columns();
 
+
+            Matrix<T> m(row,columns);
+            for(int i = 0;i < row;i++){
+                for(int j =0;j < columns;j++){
+                    m(i,j) = (*this)(i,j) + bias;
+                }
+            }
+
+            return m;
+        }
         Matrix operator*(T scalar) const{
             Size s = this->size();
 
@@ -241,6 +256,8 @@ class Matrix{
             
         }
 
+        
+
 
        
 
@@ -265,3 +282,18 @@ void print_m(const Matrix<T>& m){
 }
 
 
+template <typename T>
+
+void Rleu(Matrix<T>& m){
+    int row = m.rows();
+    int columns = m.columns();
+
+    
+    for(int i = 0; i < row;i++){
+        for(int j = 0; j < columns; j++){
+            if (m(i,j) < 0){
+                m(i,j) =0;
+            }
+        }
+    }
+}

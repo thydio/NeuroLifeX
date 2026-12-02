@@ -284,7 +284,7 @@ void print_m(const Matrix<T>& m){
 
 template <typename T>
 
-void Rleu(Matrix<T>& m){
+void Relu(Matrix<T>& m){
     int row = m.rows();
     int columns = m.columns();
 
@@ -292,7 +292,7 @@ void Rleu(Matrix<T>& m){
     for(int i = 0; i < row;i++){
         for(int j = 0; j < columns; j++){
             if (m(i,j) < 0){
-                m(i,j) =0;
+                m(i,j) =T(0);
             }
         }
     }

@@ -80,7 +80,7 @@ class Matrix{
         Size size() const{
             return {rows_,columns_};      
         }
-        T& operator()(int row,int column){
+        T& operator()(int row,int column){ 
             if(column >= columns_ || row >= rows_|| row < 0 || column < 0){
                 throw std::out_of_range("Matrix index out of range");
             }
@@ -104,7 +104,7 @@ class Matrix{
             int column = (*this).columns();
             Matrix m((*this).rows(),(*this).columns());
             if (this->size() != other.size()){
-                if((this->rows() == other.rows())&&(other.columns() == 1)){
+                if((this->rows() == other.rows())&&(other.columns() == 1)){ //symmetry to be added later
                     for(int i = 0;i < (*this).rows();i++){
                         for(int j = 0;j < (*this).columns();j++){
                             m(i,j) = (*this)(i,j) + other(i,0);
@@ -140,7 +140,7 @@ class Matrix{
 
             int row = (*this).rows();
             int column = (*this).columns();
-            Matrix m((*this).rows(),(*this).columns());
+            Matrix m((*this).rows(),(*this).columns());//symmetry to be added later
             if (this->size() != other.size()){
                 if((this->rows() == other.rows())&&(other.columns() == 1)){
                     for(int i = 0;i < (*this).rows();i++){
@@ -182,6 +182,20 @@ class Matrix{
             for(int i = 0;i < row;i++){
                 for(int j =0;j < columns;j++){
                     m(i,j) = (*this)(i,j) + bias;
+                }
+            }
+
+            return m;
+        }
+           Matrix operator-(const T bias) const{
+            int row = (*this).rows();
+            int columns = (*this).columns();
+
+
+            Matrix<T> m(row,columns);
+            for(int i = 0;i < row;i++){
+                for(int j =0;j < columns;j++){
+                    m(i,j) = (*this)(i,j) - bias;
                 }
             }
 
@@ -241,9 +255,9 @@ class Matrix{
             }
             Matrix m(A,C);
             for (int i = 0; i < A;i++){
-                for(int k = 0;k < C;k++){
+                for(int j = 0;j < B;j++){
                      
-                    for(int j = 0; j < B;j++){
+                    for(int k = 0; k < C;k++){
                        
                         m(i,k) += other(j,k) * (*this)(i,j);
 
@@ -255,45 +269,44 @@ class Matrix{
             
             
         }
-
         
+        Matrix hadamard(const Matrix& other) const{
+              int row = (*this).rows();
+            int column = (*this).columns();
+            Matrix m((*this).rows(),(*this).columns());//symmetry to be added later
+            if (this->size() != other.size()){
+                if((this->rows() == other.rows())&&(other.columns() == 1)){
+                    for(int i = 0;i < (*this).rows();i++){
+                        for(int j = 0;j < (*this).columns();j++){
+                            m(i,j) = (*this)(i,j) * other(i,0);
+                        }
+                    }
+
+                    return m;
+                }else if((this-> columns() == other.columns())&&(other.rows() == 1)){
+                    for(int i = 0;i < (*this).rows();i++){
+                        for(int j = 0;j < (*this).columns();j++){
+                            m(i,j) = (*this)(i,j) * other(0,j);
+                        }
+                    }
+
+                    return m;
+                }else{
+                    throw std::invalid_argument("Both Matricies Must Be Of The Same Size!!!");
+                }
+            }
+
+          
+            for(int i = 0 ; i  < row;i ++){
+                for (int j = 0; j < column;j++){
+                    m(i,j) = (*this)(i,j) * other(i,j);
+                }
+            }
+
+            return m;
+        }
 
 
        
 
 };
-
-
-template <typename T>
-void print_m(const Matrix<T>& m){
-    int rows = m.rows();
-    int columns = m.columns();
-
-
-    for(int i = 0;i < rows;i++){
-        std::cout << "|\t" ;
-        for(int j=0; j < columns;j++){
-            std::cout << m(i,j) << "\t";
-        }
-        std::cout << "|" << std::endl;
-    }
-
-    std::cout << "(" << rows << " x " << columns << ")" << std::endl;
-}
-
-
-template <typename T>
-
-void Relu(Matrix<T>& m){
-    int row = m.rows();
-    int columns = m.columns();
-
-    
-    for(int i = 0; i < row;i++){
-        for(int j = 0; j < columns; j++){
-            if (m(i,j) < 0){
-                m(i,j) =T(0);
-            }
-        }
-    }
-}

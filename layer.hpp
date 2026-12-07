@@ -4,6 +4,18 @@
 #include "randomgen.hpp"
 #include "activations.hpp"
 
+
+
+template <typename T>
+struct layer_descp{
+    int neurons;
+    int previous_neuron_count;
+    T init_low_bound_weights;
+    T init_high_bound_weights;
+    uint32_t seed;
+    ACTIVATION a_;
+
+};
 template <typename T>
 class Layer{
     private:
@@ -18,13 +30,13 @@ class Layer{
         ACTIVATION a;
     public:
 
-        Layer(int neurons,int previous_neuron_count,T init_low_bound_weights,T init_high_bound_weights,uint32_t seed,ACTIVATION a_) :
-            weights(neurons,previous_neuron_count),
-            bias(neurons,1),gen(seed),lastinput(previous_neuron_count,1),lastoutput(neurons,1),{
+        Layer(const layer_descp<T>& l) :
+            weights(l.neurons,l.previous_neuron_count),
+            bias(l.neurons,1),gen(l.seed),lastinput(l.previous_neuron_count,1),lastoutput(l.neurons,1){
 
-            weights.randomize(gen,init_low_bound_weights,init_high_bound_weights);
-            bias.randomize(gen,init_low_bound_weights,init_high_bound_weights);
-            a = a_;
+            weights.randomize(gen,l.init_low_bound_weights,l.init_high_bound_weights);
+            bias.randomize(gen,l.init_low_bound_weights,l.init_high_bound_weights);
+            a = l.a_;
             
         }
 

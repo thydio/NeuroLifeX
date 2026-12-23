@@ -5,6 +5,32 @@ actuators, shaped by evolution and by learning during their lifetime.
 
 ---
 
+## ▶ Where I left off (2026-12-23)
+
+**Done:** Matrix library, activations + derivatives, Layer forward/backward/update,
+NeuralNetwork forward/backward, loss + gradient, single-step `train()`.
+Backprop is verified: a 4 → 4 ReLU → 3 sigmoid network learned a fixed target
+exactly (loss 1.13 → ~0). Build order steps 1–3 are done.
+
+**In progress:** XOR test in `test.cpp` (see the TODO comment at the top of `main`).
+
+**Next:**
+1. Finish the XOR test (data + epoch loop), check the outputs are ~0, 1, 1, 0.
+2. `train()` should return the loss instead of printing it.
+3. `grad_loss` should throw on a size mismatch instead of returning zeros.
+4. Reproducible randomness: one seeded `RandomGen` per network/world instead of
+   the clock seed in every layer.
+5. Then step 4 of the build order: a simple world.
+
+**Build:** `g++ -std=c++17 -Wall -Wextra -O2 test.cpp -o test` (no Makefile; raylib
+will be added later in `external/`).
+
+**How backprop works, in one line per step** (details in the comments in `layer.hpp`):
+forward stores x and a → `grad = output − target` → each layer, last to first:
+`δ = grad ⊙ f'(a)`, `dW = δ·xᵀ`, `db = δ`, pass back `Wᵀ·δ` → `W -= lr·dW`.
+
+---
+
 ## 1. Overall structure
 
 ```
@@ -161,9 +187,9 @@ Matrix  ->  Layer  ->  Network  ->  Agent (creature)
 
 ## 8. Build order
 
-1. Fix `layer.hpp`.
-2. `Network` with a forward pass only; check that numbers flow through.
-3. Backward pass + loss (test it with parent imitation).
+1. ✅ Fix `layer.hpp`.
+2. ✅ `Network` with a forward pass only; check that numbers flow through.
+3. ✅ Backward pass + loss (verified on a fixed target; XOR test in progress).
 4. Simple fixed world with a few channels and effects.
 5. Genome program + builder (genome -> creature).
 6. Evolution: mutation, selection, reproduction.

@@ -65,7 +65,8 @@ class Matrix{
         }
 
 
-    
+
+        //shape of a matrix (rows x columns), used to compare shapes with == and !=
         struct Size
         {
             int rows;
@@ -77,20 +78,26 @@ class Matrix{
         };
         
 
+        //returns the shape of this matrix
         Size size() const{
-            return {rows_,columns_};      
+            return {rows_,columns_};
         }
-        T& operator()(int row,int column){ 
+
+        //m(i,j) access: this version lets you write to the element (m(i,j) = 5)
+        //data is stored flat and row-major, so element (i,j) is at i*columns + j
+        T& operator()(int row,int column){
             if(column >= columns_ || row >= rows_|| row < 0 || column < 0){
                 throw std::out_of_range("Matrix index out of range");
             }
             return data[row * columns_ + column];
         }
 
+        //m(i,j) access for const matrices: read only, returns a copy
         T operator()(int row,int column) const{
             return get(row,column);
         }
-        
+
+        //prints a single element
         void dispelm(int row,int column){
             if(column >= columns_ || row >= rows_|| row < 0 || column < 0){
                 throw std::out_of_range("Matrix index out of range");
@@ -99,6 +106,11 @@ class Matrix{
             std::cout << data[row * columns_ + column] << std::endl;
         }
         
+        //element-wise addition, with broadcasting:
+        //  same shape        -> add element by element
+        //  other is (rows x 1) column vector -> added to every column (this is how bias is added)
+        //  other is (1 x cols) row vector    -> added to every row
+        //  anything else     -> throws
         Matrix operator+(const Matrix& other) const{
             int row = (*this).rows();
             int column = (*this).columns();
@@ -135,8 +147,9 @@ class Matrix{
             return m;
         }
 
+        //element-wise subtraction, same broadcasting rules as operator+
          Matrix operator-(const Matrix& other) const{
-            
+
 
             int row = (*this).rows();
             int column = (*this).columns();
@@ -173,6 +186,7 @@ class Matrix{
             return m;
         }
 
+        //adds one number to every element
         Matrix operator+(const T bias) const{
             int row = (*this).rows();
             int columns = (*this).columns();
@@ -187,6 +201,7 @@ class Matrix{
 
             return m;
         }
+        //subtracts one number from every element
            Matrix operator-(const T bias) const{
             int row = (*this).rows();
             int columns = (*this).columns();
@@ -201,6 +216,7 @@ class Matrix{
 
             return m;
         }
+        //multiplies every element by one number (e.g. dW * learning_rate)
         Matrix operator*(T scalar) const{
             Size s = this->size();
 
@@ -219,6 +235,7 @@ class Matrix{
             return m;
         }
 
+        //returns a new matrix with rows and columns swapped: (r x c) -> (c x r)
         Matrix Transpose() const{
             Size s = this->size();
 
@@ -235,6 +252,7 @@ class Matrix{
             return m;
         }
 
+        //fills every element with a random value in [low, high)
         void randomize(RandomGen& rgen,T low,T high){
             for (int i = 0; i < rows_;i++){
                 for(int j =0;j < columns_;j++){
@@ -243,6 +261,10 @@ class Matrix{
             }
         }
 
+        //matrix multiplication: (A x B) * (B x C) -> (A x C)
+        //loop order is i-j-k (not i-k-j) so the inner loop walks along rows in memory,
+        //which is faster on the CPU (cache friendly)
+        //relies on the new matrix m starting at all zeros (vector::resize does that)
         Matrix operator*(const Matrix& other) const{
 
             int A = this->rows_;
@@ -270,6 +292,8 @@ class Matrix{
             
         }
         
+        //element-wise multiplication (written ⊙ in the backprop formulas), same broadcasting as operator+
+        //NOT the same as operator* (that one is matrix multiplication)
         Matrix hadamard(const Matrix& other) const{
               int row = (*this).rows();
             int column = (*this).columns();
@@ -306,6 +330,11 @@ class Matrix{
             return m;
         }
 
+        //call on the network's OUTPUT: returns (output - expected)
+        //this is the gradient of the loss L = 1/2 * sum((output - expected)^2),
+        //i.e. dL/da for the last layer: the value you pass into NeuralNetwork::backward
+        //TODO: if the shapes don't match this silently returns all zeros (looks like "no error");
+        //      it should throw like hadamard does
         Matrix<T> grad_loss(const Matrix<T>& Expectedoutput) const{
             Matrix<T> l (this->rows(),this->columns());
             if((*this).size() == Expectedoutput.size()){
@@ -314,6 +343,10 @@ class Matrix{
             return l;
         }
 
+        //call on the GRADIENT from grad_loss: returns sum of squares = sum((output - expected)^2)
+        //one number that says how wrong the network is; only used for printing/monitoring,
+        //backprop itself uses grad_loss, not this
+        //(note: no 1/2 here, so it's 2x the L above; fine for watching it go down)
         T loss() const{
             T los = 0;
             for(int i = 0;i < this->rows();i ++){

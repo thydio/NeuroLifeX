@@ -306,7 +306,23 @@ class Matrix{
             return m;
         }
 
+        Matrix<T> grad_loss(const Matrix<T>& Expectedoutput) const{
+            Matrix<T> l (this->rows(),this->columns());
+            if((*this).size() == Expectedoutput.size()){
+                l = ((*this) - Expectedoutput);
+            }   
+            return l;
+        }
 
+        T loss() const{
+            T los = 0;
+            for(int i = 0;i < this->rows();i ++){
+                for(int j = 0;j < this->columns();j ++){
+                    los += (*this)(i,j)*(*this)(i,j);
+                }
+            }
+            return los;
+        }
        
 
 };

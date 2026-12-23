@@ -3,25 +3,20 @@
 #include "utils.hpp"
 #include "randomgen.hpp"
 #include <iostream>
+#include "network.hpp"
 using namespace std;
 
 
 int main(void){
 
-    Matrix<double> m(3,4);
-    Matrix<double> j(4,5);
-    Matrix<double> md(3,4);
-    RandomGen gen;
+   vector<layer_descp> l= {
+    {2,ACTIVATION::SIGMOID},
+    {3,ACTIVATION::RELU},
+    {1,ACTIVATION::SIGMOID},
+   };
 
-    m.randomize(gen,-10,10);
-    j.randomize(gen,-10,10);
-
-    
-    sgmid(m);
-
-    md = dsgmid_fromoutput(m);
-
-    print_m(m);
-    print_m(md + j);
-    return 0;
+   NeuralNetwork<double> n(2,l,0.01);
+   
+   
+   
 }

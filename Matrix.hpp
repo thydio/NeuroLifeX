@@ -54,8 +54,6 @@ class Matrix{
             //returns the element in the ith row and jth column
             return data[row*columns_ + column];
         }
-
-
         //setter for the element but follows the same logic as getter
         void set(int row,int column,T data_){
             if(column >= columns_ || row >= rows_|| row < 0 || column < 0){
@@ -63,9 +61,6 @@ class Matrix{
             }
             data[row*columns_ + column] = data_;//sets the value of data
         }
-
-
-
         //shape of a matrix (rows x columns), used to compare shapes with == and !=
         struct Size
         {
@@ -76,13 +71,10 @@ class Matrix{
 
             
         };
-        
-
         //returns the shape of this matrix
         Size size() const{
             return {rows_,columns_};
         }
-
         //m(i,j) access: this version lets you write to the element (m(i,j) = 5)
         //data is stored flat and row-major, so element (i,j) is at i*columns + j
         T& operator()(int row,int column){
@@ -91,7 +83,6 @@ class Matrix{
             }
             return data[row * columns_ + column];
         }
-
         //m(i,j) access for const matrices: read only, returns a copy
         T operator()(int row,int column) const{
             return get(row,column);
@@ -185,7 +176,6 @@ class Matrix{
 
             return m;
         }
-
         //adds one number to every element
         Matrix operator+(const T bias) const{
             int row = (*this).rows();
@@ -234,7 +224,6 @@ class Matrix{
 
             return m;
         }
-
         //returns a new matrix with rows and columns swapped: (r x c) -> (c x r)
         Matrix Transpose() const{
             Size s = this->size();

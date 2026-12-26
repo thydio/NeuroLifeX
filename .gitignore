@@ -1,2 +1,5 @@
 *.exe
 external/
+
+/test
+/Network/test

@@ -45,7 +45,7 @@ class Terrain{
 
         bool isLand(float x,float y) const{
 
-            if(x < 0 || y < 0 || x >worldWidth || y > worldHeight) return false;
+            if(x < 0 || y < 0 || x >=worldWidth || y >= worldHeight) return false;
             return getHeight(x,y)>0.5;
         }
 };

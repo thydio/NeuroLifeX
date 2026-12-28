@@ -29,7 +29,7 @@ class World{
                     ag-> energy -= 20 * dt;
                 }
                 if(ag->energy <= 0){
-                    agents.erase(ag);
+                    ag = agents.erase(ag);
                 }else{
                     ++ag;
                 }

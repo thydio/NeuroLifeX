@@ -12,14 +12,14 @@ int main(void){
     
 
 
-    World w;
+    World w(3000,4000,100);
     Renderer r(1920,1080,w);
 
-    Agent a(500,500);
+    
 
-    w.addAgent(a);
-
-
+    w.addAgent(Agent(500, 500, 20,100));
+w.addAgent(Agent(700, 500, 40,100));
+w.addAgent(Agent(900, 500, 80,100));
     const float fixedDt = 1.0f/60.0f;
 
     float accumulator = 0;
